@@ -211,8 +211,8 @@ def test_prepare_detection_data_main_runs_pipeline(monkeypatch, tmp_path):
     def fake_vote_dir(**kwargs):
         calls.append(("vote_dir", kwargs))
 
-    def fake_postprecess(**kwargs):
-        calls.append(("postprecess", kwargs))
+    def fake_postprocess(**kwargs):
+        calls.append(("postprocess", kwargs))
 
     def fake_make_semidata(**kwargs):
         calls.append(("make_semidata", kwargs))
@@ -223,7 +223,7 @@ def test_prepare_detection_data_main_runs_pipeline(monkeypatch, tmp_path):
         monkeypatch,
         "segmentation.predict_2d",
         Config=FakeConfig,
-        postprecess=fake_postprecess,
+        postprecess=fake_postprocess,
         save_npy=fake_save_npy,
         vote_dir=fake_vote_dir,
     )
@@ -251,7 +251,7 @@ def test_prepare_detection_data_main_runs_pipeline(monkeypatch, tmp_path):
         "predict_test5c",
         "save_npy",
         "vote_dir",
-        "postprecess",
+        "postprocess",
         "make_semidata",
     ]
     assert calls[-1][1]["seg_dir"] == workdir / "segout/segmentation_result"
