@@ -13,6 +13,8 @@ from torch.cuda.amp import autocast as autocast
 from torch.nn import functional as F
 import argparse
 
+p =Path(__file__)
+print(str(p))
 def get_info(data):
     info = []
     size = list(data.GetSize()[:2])
@@ -104,11 +106,17 @@ def store_images_labels_2d(save_path, patient_id, cts, labels):
 
 
 def make_data(
-    base_dir: Union[Path, str] = '../nnUNet_raw_data/Task2201_picai_baseline/imagesTr',
-    label_dir: Union[Path, str] = '../nnUNet_raw_data/Task2201_picai_baseline/labelsTr',
+    base_dir: Union[Path, str] = './nnUNet_raw_data/Task2201_picai_baseline/imagesTr/',
+    label_dir: Union[Path, str] = './nnUNet_raw_data/Task2201_picai_baseline/labelsTr/',
     d2_dir: Union[Path, str] = 'path/to/images_illness_3c',
     csv_save_path: Union[Path, str] = 'picai_illness_3c.csv',
 ):
+    d2_dir +='/images_illness_3c'
+    print ("base_dir=", base_dir)
+    print("label_dir=", label_dir)
+    print("csv_save_path=", csv_save_path)
+    print("d2_dir=", d2_dir)
+
     os.makedirs(d2_dir, exist_ok=True)
 
     count = 0
@@ -122,6 +130,7 @@ def make_data(
     info['label'] = []
 
     for path in tqdm(pathlist):
+        print("path=",path)
         seg = sitk.ReadImage(os.path.join(label_dir,path + '.nii.gz'))
 
         seg_image = sitk.GetArrayFromImage(seg).astype(np.uint8)
@@ -229,10 +238,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument('-m', '--mode', default='make_data', choices=["make_data", "predict"],
                         help='choose the mode', type=str)
+    parser.add_argument('--workdir', type=str, default="./workdir",
+                        help="Workdir to storedata needed for training")
+
     args = parser.parse_args()
+
+    print(args.workdir)
+
     if args.mode == "make_data":
         print('makedata')
-        make_data()
+        make_data(d2_dir=args.workdir+'/images_illness_3c',
+                  base_dir=args.workdir+'/nnUNet_raw_data/Task2201_picai_baseline/imagesTr/',
+                  label_dir=args.workdir + '/nnUNet_raw_data/Task2201_picai_baseline/labelsTr/'
+                  )
     else:
         print('predict')
         predict_test5c()
